@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: homeplane-matter
+  namespace: homeplane-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: homeplane-matter
+rules:
+  # Discover rooms.
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list", "watch"]
+  # Read + command device XRs.
+  - apiGroups: ["homeplane.io"]
+    resources:
+      ["lights", "switches", "covers", "thermostats", "wallthermostats", "contacts", "buttons"]
+    verbs: ["get", "list", "watch", "patch"]
+  # Read bridge config, write bridge status.
+  - apiGroups: ["integrations.homeplane.io"]
+    resources: ["matterbridges"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["integrations.homeplane.io"]
+    resources: ["matterbridges/status"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: homeplane-matter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: homeplane-matter
+subjects:
+  - kind: ServiceAccount
+    name: homeplane-matter
+    namespace: homeplane-system
