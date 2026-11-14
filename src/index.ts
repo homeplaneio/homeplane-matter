@@ -14,7 +14,7 @@ import { writeStatus, type MatterBridgeStatus } from "./k8s/bridgecr.js";
 import { Bridge } from "./bridge/bridge.js";
 import { config } from "./config.js";
 import { refKey, type XRRef } from "./model.js";
-import { log } from "./log.js";
+import { log, errDetail } from "./log.js";
 
 function parseKey(key: string): XRRef | undefined {
   const [kind, namespace, name] = key.split("/");
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
       }
       await publishStatus();
     } catch (err) {
-      log.error("reconcile failed", { err: String(err) });
+      log.error("reconcile failed", { err: errDetail(err) });
     } finally {
       reconciling = false;
       if (dirty) {

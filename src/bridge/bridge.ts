@@ -23,6 +23,16 @@ interface Handle {
 
 export type PatchFn = (ref: XRRef, spec: Record<string, unknown>) => Promise<void>;
 
+/**
+ * BridgedDeviceBasicInformation strings (nodeLabel, productName, serialNumber) are
+ * constrained to 32 chars by the Matter spec; endpoint ids built from
+ * namespace/kind/name routinely exceed that. Keep the tail — the discriminating
+ * part of homeplane ids (device MAC, channel index) is at the end.
+ */
+function matter32(s: string): string {
+  return s.length <= 32 ? s : s.slice(-32);
+}
+
 export interface PairingInfo {
   windowOpen: boolean;
   qrPairingCode?: string;
@@ -126,9 +136,9 @@ export class Bridge {
     }
     const id = endpointId(ex.ref);
     const bridged = {
-      nodeLabel: ex.nodeLabel,
-      productName: `${ex.ref.kind} ${ex.nodeLabel}`,
-      serialNumber: id,
+      nodeLabel: matter32(ex.nodeLabel),
+      productName: matter32(`${ex.ref.kind} ${ex.nodeLabel}`),
+      serialNumber: matter32(id),
       reachable: isReachable(ex.obj),
     };
     const ep = codec.create(id, bridged, ex.obj);

@@ -6,6 +6,7 @@
 
 import {
   PatchStrategy,
+  setHeaderOptions,
   type CustomObjectsApi,
 } from "@kubernetes/client-node";
 import type { LabelSelector } from "./selectors.js";
@@ -69,18 +70,22 @@ export async function writeStatus(
     status,
   };
   try {
-    // Default content-type is application/merge-patch+json; status is owned solely by
-    // homeplane-matter so a merge patch (not SSA) is correct here. We always write the
-    // full status snapshot, so merge semantics never leave stale sub-fields.
-    await custom.patchNamespacedCustomObjectStatus({
-      group: INTEGRATIONS_GROUP,
-      version: INTEGRATIONS_VERSION,
-      namespace,
-      plural: MATTERBRIDGE_PLURAL,
-      name,
-      body,
-      fieldManager: FIELD_MANAGER,
-    } as never);
+    // The generated client defaults PATCH to application/json-patch+json; we send a
+    // merge-patch object (status is owned solely by homeplane-matter, and we always
+    // write the full snapshot), so the content type must be set explicitly or the
+    // apiserver rejects the body as a malformed JSON-Patch array.
+    await custom.patchNamespacedCustomObjectStatus(
+      {
+        group: INTEGRATIONS_GROUP,
+        version: INTEGRATIONS_VERSION,
+        namespace,
+        plural: MATTERBRIDGE_PLURAL,
+        name,
+        body,
+        fieldManager: FIELD_MANAGER,
+      } as never,
+      setHeaderOptions("Content-Type", PatchStrategy.MergePatch),
+    );
   } catch (err) {
     log.warn("failed to write MatterBridge status", { name, err: String(err) });
   }
