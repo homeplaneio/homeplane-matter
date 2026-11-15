@@ -117,8 +117,7 @@ kubectl -n homeplane-system get matterbridge home \
 ## Status & caveats
 
 Verified headless: the bridge boots, generates a pairing code, and creates +
-syncs one endpoint of every supported kind. **Not yet verified against a live
-fabric** (pairing with a real Apple/Google/Alexa hub). Known v1 limitations:
+syncs one endpoint of every supported kind. Known v1 limitations:
 
 - Thermostat mode round-tripping is lossy (heating-only; Auto/Boost collapse to
   Heat). Setpoint and current temperature are faithful.
