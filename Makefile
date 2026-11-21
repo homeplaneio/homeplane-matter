@@ -6,7 +6,10 @@ DOCKER ?= docker
 
 PLATFORM ?= linux/arm64
 PLATFORMS ?= linux/amd64,linux/arm64
-IMAGE ?= xpkg.upbound.io/homeplane/$(PROJECT_NAME):$(VERSION)
+# Canonical registry is ghcr.io; xpkg.upbound.io carries a crane-copied
+# mirror (CI). Override REGISTRY to build against another one.
+REGISTRY ?= ghcr.io/homeplaneio
+IMAGE ?= $(REGISTRY)/$(PROJECT_NAME):$(VERSION)
 
 .PHONY: all install build typecheck test image image.push clean
 
