@@ -16,7 +16,16 @@ rules:
   # Read + command device XRs.
   - apiGroups: ["homeplane.io"]
     resources:
-      ["lights", "switches", "covers", "thermostats", "wallthermostats", "contacts", "buttons"]
+      [
+        "lights",
+        "switches",
+        "covers",
+        "thermostats",
+        "wallthermostats",
+        "contacts",
+        "motionsensors",
+        "buttons",
+      ]
     verbs: ["get", "list", "watch", "patch"]
   # Read bridge config, write bridge status.
   - apiGroups: ["integrations.homeplane.io"]

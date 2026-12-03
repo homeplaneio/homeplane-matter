@@ -62,6 +62,7 @@ metadata:
 | Cover | Window Covering | position **inverted** (0=closed ↔ Matter 10000=closed) |
 | Thermostat / WallThermostat | Thermostat (Heating) | heating-only; Auto/Manual/Boost → Heat (see codec) |
 | Contact | Contact Sensor | `open` ↔ `stateValue` (inverted) |
+| MotionSensor | Occupancy Sensor (PIR) | observe-only; `motion` ↔ `occupancy.occupied` |
 | Button | *(not exposed)* | input device, no voice use |
 
 The scale/inversion-sensitive conversions live in [`src/codec/units.ts`](src/codec/units.ts)
