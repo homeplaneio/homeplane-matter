@@ -10,8 +10,16 @@ import { switchCodec } from "./switch.js";
 import { coverCodec } from "./cover.js";
 import { thermostatCodec } from "./thermostat.js";
 import { contactCodec } from "./contact.js";
+import { motionSensorCodec } from "./motionsensor.js";
 
-export const codecs: Codec[] = [lightCodec, switchCodec, coverCodec, thermostatCodec, contactCodec];
+export const codecs: Codec[] = [
+  lightCodec,
+  switchCodec,
+  coverCodec,
+  thermostatCodec,
+  contactCodec,
+  motionSensorCodec,
+];
 
 const byKind = new Map<string, Codec>();
 for (const c of codecs) for (const k of c.kinds) byKind.set(k, c);
