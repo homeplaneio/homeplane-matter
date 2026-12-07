@@ -9,6 +9,7 @@ import { lightCodec } from "./light.js";
 import { switchCodec } from "./switch.js";
 import { coverCodec } from "./cover.js";
 import { thermostatCodec } from "./thermostat.js";
+import { waterHeaterCodec } from "./waterheater.js";
 import { contactCodec } from "./contact.js";
 import { motionSensorCodec } from "./motionsensor.js";
 
@@ -17,6 +18,7 @@ export const codecs: Codec[] = [
   switchCodec,
   coverCodec,
   thermostatCodec,
+  waterHeaterCodec,
   contactCodec,
   motionSensorCodec,
 ];

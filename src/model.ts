@@ -23,6 +23,7 @@ export const KINDS: KindInfo[] = [
   { kind: "Cover", resource: "covers" },
   { kind: "Thermostat", resource: "thermostats" },
   { kind: "WallThermostat", resource: "wallthermostats" },
+  { kind: "WaterHeater", resource: "waterheaters" },
   { kind: "Contact", resource: "contacts" },
   { kind: "MotionSensor", resource: "motionsensors" },
   { kind: "Button", resource: "buttons" },
