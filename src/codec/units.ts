@@ -2,7 +2,8 @@
  * Pure unit conversions between the homeplane device contract and Matter clusters.
  *
  * These are the sharp edges (scales, inversions) where bugs live, so they are kept
- * pure and unit-tested. Ranges follow DEVICE-CONTRACT.md and the Matter spec.
+ * pure and unit-tested. Ranges follow the homeplane device contract
+ * (homeplane-runtime design/device-contract.md) and the Matter spec.
  *
  * homeplane units:         Matter cluster units:
  *   brightness  1..100 %     LevelControl.currentLevel          1..254
