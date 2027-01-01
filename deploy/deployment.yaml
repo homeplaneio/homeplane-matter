@@ -1,0 +1,73 @@
+# Matter commissioning + operational discovery uses link-local mDNS (_matterc._udp /
+# _matter._tcp). The bridge must share the node's LAN so commissioners (Apple/Google/
+# Alexa hubs) can find it — hence hostNetwork, same constraint as the LAN providers.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: homeplane-matter-storage
+  namespace: homeplane-system
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homeplane-matter
+  namespace: homeplane-system
+  labels:
+    app: homeplane-matter
+spec:
+  replicas: 1 # single node: fabric credentials live on one PVC
+  strategy:
+    type: Recreate # never two bridges sharing the same storage/fabric
+  selector:
+    matchLabels:
+      app: homeplane-matter
+  template:
+    metadata:
+      labels:
+        app: homeplane-matter
+    spec:
+      serviceAccountName: homeplane-matter
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: homeplane-matter
+          image: ghcr.io/homeplaneio/homeplane-matter:v1.0.0
+          args: ["dist/index.js"]
+          env:
+            - name: STORAGE_PATH
+              value: /data
+            - name: BRIDGE_CR_NAMESPACE
+              value: homeplane-system
+            - name: BRIDGE_CR_NAME
+              value: home
+            - name: MATTER_PORT
+              value: "5540"
+            - name: LOG_LEVEL
+              value: info
+            # Override the well-known dev passcode/discriminator in production:
+            # - name: MATTER_PASSCODE
+            #   valueFrom: { secretKeyRef: { name: homeplane-matter-commissioning, key: passcode } }
+            # - name: MATTER_DISCRIMINATOR
+            #   valueFrom: { secretKeyRef: { name: homeplane-matter-commissioning, key: discriminator } }
+          ports:
+            - name: matter
+              containerPort: 5540
+              protocol: UDP
+          volumeMounts:
+            - name: storage
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: homeplane-matter-storage

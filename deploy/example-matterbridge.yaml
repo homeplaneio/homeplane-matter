@@ -1,0 +1,29 @@
+# The bridge: expose any device labelled homeplane.io/voice=true, in any room namespace.
+apiVersion: integrations.homeplane.io/v1alpha1
+kind: MatterBridge
+metadata:
+  name: home
+  namespace: homeplane-system
+spec:
+  namespaceSelector:
+    matchExpressions:
+      - key: homeplane.io/room
+        operator: Exists
+  deviceSelector:
+    matchLabels:
+      homeplane.io/voice: "true"
+---
+# A device opts in with the voice label, and names itself for voice via the annotation.
+apiVersion: homeplane.io/v1alpha1
+kind: Light
+metadata:
+  name: decke
+  namespace: wohnzimmer
+  labels:
+    homeplane.io/voice: "true"
+  annotations:
+    homeplane.io/voice-name: "Deckenlicht"
+spec:
+  power: true
+# To exclude a single device even though its room matches, set the label to "false":
+#   homeplane.io/voice: "false"

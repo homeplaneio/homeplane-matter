@@ -1,0 +1,30 @@
+name: Backport
+
+on:
+  # NOTE: pull_request_target runs only when a PR is closed, filtered down to
+  # merged PRs below. We don't invoke any scripts from the repo, so this is safe
+  # even though it runs with write access.
+  # https://securitylab.github.com/research/github-actions-preventing-pwn-requests/
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # NOTE: PRs must be labelled with "backport release-x.y" before they're merged
+  # to trigger a backport. Only merge commits are supported.
+  open-pr:
+    runs-on: ubuntu-24.04
+    if: github.event.pull_request.merged
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Open Backport PR
+        uses: zeebe-io/backport-action@8560fb503c275d433c56f05a2f64850093baa9f7 # v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_workspace: ${{ github.workspace }}
